@@ -1,0 +1,40 @@
+clone:
+  depth: full
+
+definitions:
+  steps:
+    - step: &Instance-Connect
+        name: "Conexion hacia la/s instancias"
+        oidc: true
+        image:
+          name: 250412402401.dkr.ecr.us-east-1.amazonaws.com/ubuntu-sql-server
+          aws:
+            oidc-role: arn:aws:iam::250412402401:role/BitBucketOpenIDConnect
+        runs-on:
+          - 'aws'
+          - 'self.hosted'
+          - 'windows'
+        script:
+          - pip install paramiko
+          - python Scripts/listar2.py
+          - python Scripts/manage_service.py
+pipelines:
+  branches:
+    feature/**:
+      - step:
+          <<: *Instance-Connect
+    #release/**:
+      #- step:
+          #<<: *Instance-Connect
+    #develop:
+      #- step:
+          #<<: *Instance-Connect              
+  
+  #pull-requests:
+    #feature/**:
+      #- step:
+          #<<: *Instance-Connect
+  #custom:
+    #deployFromFeature:
+      #- step:
+          #<<: *Instance-Connect
